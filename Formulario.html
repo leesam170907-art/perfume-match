@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
+    <title>Cuestionario de Perfumes - Perfume Match</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./config.js"></script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="Inicio de sesion.html">Iniciar sesion</a>
+        <a href="#" onclick="openModal()">Acerca de</a>
+    </nav>
+
+    <img src="log-removebg-preview.png" alt="Perfume Match Logo" class="floating-logo">
+
+    <div class="main-container">
+     
+        <div class="titulo-brand-izquierdo">
+            <img src="log-removebg-preview.png" class="icono-izq" alt="Logo">
+            <h1>Perfume Match</h1>
+            <img src="a6211d96621b8e5cd5a13c7f314ebcb8-removebg-preview.png" class="icono-der" alt="Corazón">
+        </div>
+
+     
+        <div class="form-page">
+            <form id="quizForm" class="contenedor-grid-formulario" action="#" method="post">
+                <div class="form-grid-3col">
+              
+                <div class="grid-col-izquierda">
+                    <fieldset class="quiz-section">
+                        <legend>¿De cuánto es su presupuesto?</legend>
+                        <div class="radio-options">
+                            <label class="radio-option" for="presupuesto-20-40">
+                                <input type="radio" id="presupuesto-20-40" name="presupuesto" value="20-40" required>
+                                <span>$20 - $40</span>
+                            </label>
+                            <label class="radio-option" for="presupuesto-40-70">
+                                <input type="radio" id="presupuesto-40-70" name="presupuesto" value="40-70">
+                                <span>$40 - $70</span>
+                            </label>
+                            <label class="radio-option" for="presupuesto-70-100">
+                                <input type="radio" id="presupuesto-70-100" name="presupuesto" value="70-100">
+                                <span>$70 - $100</span>
+                            </label>
+                            <label class="radio-option" for="presupuesto-100">
+                                <input type="radio" id="presupuesto-100" name="presupuesto" value="100+">
+                                <span>Más de $100</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="quiz-section">
+                        <legend>¿Qué tipo de aroma prefieres?</legend>
+                        <div class="radio-options">
+                            <label class="radio-option" for="aroma-amaderado">
+                                <input type="radio" id="aroma-amaderado" name="aroma" value="amaderado" required>
+                                <span>Amaderado</span>
+                            </label>
+                            <label class="radio-option" for="aroma-citrico">
+                                <input type="radio" id="aroma-citrico" name="aroma" value="citrico">
+                                <span>Cítrico</span>
+                            </label>
+                            <label class="radio-option" for="aroma-dulce">
+                                <input type="radio" id="aroma-dulce" name="aroma" value="dulce">
+                                <span>Dulce</span>
+                            </label>
+                            <label class="radio-option" for="aroma-fresco">
+                                <input type="radio" id="aroma-fresco" name="aroma" value="fresco">
+                                <span>Fresco</span>
+                            </label>
+                            <label class="radio-option" for="aroma-intenso">
+                                <input type="radio" id="aroma-intenso" name="aroma" value="intenso">
+                                <span>Intenso</span>
+                            </label>
+                            <label class="radio-option" for="aroma-floral">
+                                <input type="radio" id="aroma-floral" name="aroma" value="floral">
+                                <span>Floral</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                </div>
+
+               
+                <div class="grid-col-central">
+                    <fieldset class="quiz-section">
+                        <legend>¿Para qué buscas el perfume?</legend>
+                        <div class="radio-options">
+                            <label class="radio-option" for="uso-diario">
+                                <input type="radio" id="uso-diario" name="uso" value="diario" required>
+                                <span>Uso diario/trabajo</span>
+                            </label>
+                            <label class="radio-option" for="uso-citas">
+                                <input type="radio" id="uso-citas" name="uso" value="citas">
+                                <span>Citas/noche</span>
+                            </label>
+                            <label class="radio-option" for="uso-fiestas">
+                                <input type="radio" id="uso-fiestas" name="uso" value="fiestas">
+                                <span>Fiestas</span>
+                            </label>
+                            <label class="radio-option" for="uso-especiales">
+                                <input type="radio" id="uso-especiales" name="uso" value="especiales">
+                                <span>Ocasiones especiales</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="quiz-section">
+                        <legend>¿De qué enfoque es lo que buscas?</legend>
+                        <div class="radio-options">
+                            <label class="radio-option" for="enfoque-nicho">
+                                <input type="radio" id="enfoque-nicho" name="enfoque" value="nicho" required>
+                                <span>Nicho</span>
+                            </label>
+                            <label class="radio-option" for="enfoque-disenador">
+                                <input type="radio" id="enfoque-disenador" name="enfoque" value="disenador">
+                                <span>Diseñador</span>
+                            </label>
+                            <label class="radio-option" for="enfoque-arabe">
+                                <input type="radio" id="enfoque-arabe" name="enfoque" value="arabe">
+                                <span>Árabe</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                </div>
+
+
+                <div class="grid-col-derecha">
+                    <fieldset class="quiz-section">
+                        <legend>¿A qué usuario está enfocado?</legend>
+                        <div class="radio-options radio-options-compact">
+                            <label class="radio-option" for="usuario-hombre">
+                                <input type="radio" id="usuario-hombre" name="usuario" value="hombre" required>
+                                <span>Hombre</span>
+                            </label>
+                            <label class="radio-option" for="usuario-mujer">
+                                <input type="radio" id="usuario-mujer" name="usuario" value="mujer">
+                                <span>Mujer</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="quiz-section quiz-details">
+                        <legend>Detalles del estilo</legend>
+
+                        <label class="field-label" for="intensidad-preferida">Intensidad aromática</label>
+                        <div class="range-control">
+                            <input type="range" id="intensidad-preferida" name="intensidad" min="1" max="10" step="1" value="5" aria-describedby="intensidad-hint">
+                            <output id="intensidad-output" for="intensidad-preferida">5</output>
+                        </div>
+                        <span class="field-hint" id="intensidad-hint">1 = sutil · 10 = muy intenso</span>
+
+                        <label class="field-label" for="nota-principal">Nota principal deseada</label>
+                        <input type="text" id="nota-principal" name="nota_principal" list="notas-olfativas" placeholder="Ej. vainilla, cedro o bergamota" autocomplete="off" maxlength="60" spellcheck="false">
+                        <datalist id="notas-olfativas">
+                            <option value="Vainilla"></option>
+                            <option value="Cédró"></option>
+                            <option value="Bergamota"></option>
+                            <option value="Rosa"></option>
+                            <option value="Oud"></option>
+                            <option value="Azahar"></option>
+                        </datalist>
+
+                        <label class="field-label" for="comentarios-perfume">Ocasión o comentarios</label>
+                        <textarea id="comentarios-perfume" name="comentarios" rows="4" cols="32" placeholder="Cuéntanos para qué ocasión buscas la fragancia" spellcheck="true"></textarea>
+                    </fieldset>
+                </div>
+            </div>
+
+            <div class="quiz-progress-panel">
+                <div class="progress-copy">
+                    <span class="progress-label" id="quiz-progress-label">Criterios completados</span>
+                    <output id="quiz-progress-output" for="presupuesto-20-40 presupuesto-40-70 presupuesto-70-100 presupuesto-100 aroma-amaderado aroma-citrico aroma-dulce aroma-fresco aroma-intenso aroma-floral uso-diario uso-citas uso-fiestas uso-especiales enfoque-nicho enfoque-disenador enfoque-arabe usuario-hombre usuario-mujer">Has completado 0 de 5 criterios (Mínimo requerido: 2)</output>
+                </div>
+                <meter id="quiz-progress" min="0" max="5" low="2" high="4" optimum="5" value="0" aria-labelledby="quiz-progress-label" aria-valuetext="0 de 5 criterios completados"></meter>
+            </div>
+            </form>
+
+        <div class="form-submit-container">
+            <form id="recommendationForm">
+                <div class="submit-actions">
+                    <button type="submit" class="btn-red btn-with-icon" aria-label="Ver perfumes recomendados">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 18h6"></path>
+                            <path d="M10 22h4"></path>
+                            <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"></path>
+                        </svg>
+                        <span>Perfumes recomendados</span>
+                    </button>
+                    <button type="reset" class="btn-secondary" form="quizForm" formnovalidate>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+                            <path d="M3 4v5h5"></path>
+                        </svg>
+                        <span>Reiniciar test</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+        </div>
+    </div>
+
+   
+    <div class="modal-overlay" id="acercaModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-header">
+                <img src="log-removebg-preview.png" class="modal-logo" alt="Logo">
+                <h2>Acerca de Perfume Match</h2>
+            </div>
+            <div class="modal-body">
+                <p>Perfume Match es el primer asistente personal de fragancias en Nicaragua. Nace con el propósito de guiarte hacia el perfume ideal analizando tus gustos, presupuesto y estilo de vida a través de un test interactivo.</p>
+                <div class="modal-cards">
+                    <div class="modal-card">
+                        <h3>Misión</h3>
+                        <p>Simplificar la elección del perfume ideal a nivel nacional en Nicaragua mediante un test interactivo, conectando a las personas con fragancias que se adapten perfectamente a su estilo de vida, ocasión y presupuesto.</p>
+                    </div>
+                    <div class="modal-card">
+                        <h3>Visión</h3>
+                        <p>Convertirnos en la plataforma líder en Nicaragua para la recomendación y descubrimiento de perfumería (diseñador, árabe y de nicho), transformando la forma en que los nicaragüenses encuentran su firma olfativa.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal() {
+            document.getElementById('acercaModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('acercaModal').classList.remove('active');
+        }
+
+
+        document.getElementById('acercaModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        const quizForm = document.getElementById('quizForm');
+        const quizProgress = document.getElementById('quiz-progress');
+        const quizProgressOutput = document.getElementById('quiz-progress-output');
+        const intensityInput = document.getElementById('intensidad-preferida');
+        const intensityOutput = document.getElementById('intensidad-output');
+        const recommendationForm = document.getElementById('recommendationForm');
+        const quizGroups = ['presupuesto', 'aroma', 'uso', 'enfoque', 'usuario'];
+
+        function updateIntensityOutput() {
+            intensityOutput.textContent = intensityInput.value;
+        }
+
+        function updateQuizProgress() {
+            const answered = quizGroups.filter(function(name) {
+                return quizForm.querySelector('input[name="' + name + '"]:checked') !== null;
+            }).length;
+
+            const usuarioSelected = quizForm.querySelector('input[name="usuario"]:checked') !== null;
+
+            quizProgress.value = answered;
+            quizProgress.setAttribute('aria-valuetext', answered + ' de 5 criterios completados');
+
+            if (!usuarioSelected) {
+                quizProgressOutput.textContent = 'Debes seleccionar "¿A qué usuario está enfocado?" (Obligatorio)';
+                quizProgressOutput.classList.remove('quiz-progress-ready');
+            } else if (answered < 2) {
+                quizProgressOutput.textContent = 'Has completado ' + answered + ' de 5 criterios (Mínimo requerido: 2)';
+                quizProgressOutput.classList.remove('quiz-progress-ready');
+            } else {
+                quizProgressOutput.textContent = 'Has completado ' + answered + ' de 5 criterios ✓';
+                quizProgressOutput.classList.add('quiz-progress-ready');
+            }
+        }
+
+        function getQuizAnswers() {
+            const answers = {};
+            quizGroups.forEach(function(name) {
+                const checked = quizForm.querySelector('input[name="' + name + '"]:checked');
+                if (checked) {
+                    answers[name] = checked.value;
+                }
+            });
+            answers.intensidad = intensityInput.value;
+            answers.nota_principal = quizForm.querySelector('#nota-principal').value;
+            answers.comentarios = quizForm.querySelector('#comentarios-perfume').value;
+            return answers;
+        }
+
+        intensityInput.addEventListener('input', updateIntensityOutput);
+        quizForm.addEventListener('change', updateQuizProgress);
+        quizForm.addEventListener('input', updateQuizProgress);
+
+        recommendationForm.addEventListener('submit', async function(e) {
+            const answered = quizGroups.filter(function(name) {
+                return quizForm.querySelector('input[name="' + name + '"]:checked') !== null;
+            }).length;
+
+            const usuarioSelected = quizForm.querySelector('input[name="usuario"]:checked') !== null;
+
+            if (!usuarioSelected) {
+                e.preventDefault();
+                alert('Por favor, selecciona una opción en "¿A qué usuario está enfocado?" (Obligatorio).');
+                return;
+            }
+
+            if (answered < 2) {
+                e.preventDefault();
+                alert('Por favor, completa al menos 2 criterios para ver recomendaciones.');
+                return;
+            }
+
+            const answers = getQuizAnswers();
+            // Save to unified key in both sessionStorage and localStorage
+            const answersJson = JSON.stringify(answers);
+            sessionStorage.setItem('pm_criterios', answersJson);
+            localStorage.setItem('pm_criterios', answersJson);
+
+            // Verificar sesión solo si hay token; los invitados también pueden ver recomendaciones
+            const sesion = obtenerSesion();
+            if (sesion && sesion.token) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/auth/sesion`, {
+                        headers: {
+                            'Authorization': 'Bearer ' + sesion.token
+                        }
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        guardarSesion(sesion.token, { id: data.user.id, nombre: data.user.nombre, email: data.user.correo });
+                    } else {
+                        cerrarSesion();
+                    }
+                } catch (err) {
+                    console.error('Error verificando sesión:', err);
+                }
+            }
+
+            e.preventDefault();
+            // Guardar preferencias y luego ir a iniciar sesión
+            window.location.href = 'Inicio de sesion.html';
+        });
+
+        quizForm.addEventListener('reset', function() {
+            setTimeout(function() {
+                updateIntensityOutput();
+                updateQuizProgress();
+            }, 0);
+        });
+
+        updateIntensityOutput();
+        updateQuizProgress();
+    </script>
+
+</body>
+</html>

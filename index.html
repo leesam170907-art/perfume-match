@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
+    <title>Inicio - Perfume Match</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./config.js"></script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="Inicio de sesion.html">Iniciar sesion</a>
+        <a href="#" onclick="openModal()">Acerca de</a>
+    </nav>
+
+    <img src="log-removebg-preview.png" alt="Perfume Match Logo" class="floating-logo">
+
+    <div class="home-page">
+        <div class="contenedor-titulo-index">
+            <div class="bloque-texto-centrado">
+               
+                <img src="log-removebg-preview.png" class="botella-sobresale-izq" alt="Logo">
+
+              
+                <span class="palabra-linea">Perfume</span>
+                <span class="palabra-linea">Match</span>
+
+
+                <img src="a6211d96621b8e5cd5a13c7f314ebcb8-removebg-preview.png" class="corazon-sobresale-der" alt="Corazón">
+            </div>
+        </div>
+        <p class="subtitle">Encuentra el perfume ideal para cada ocasion</p>
+        <a href="Formulario.html" class="btn-orange">Descubrir mi Fragancia</a>
+    </div>
+
+    <div class="modal-overlay" id="acercaModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-header">
+                <img src="log-removebg-preview.png" class="modal-logo" alt="Logo">
+                <h2>Acerca de Perfume Match</h2>
+            </div>
+            <div class="modal-body">
+                <p>Perfume Match es el primer asistente personal de fragancias en Nicaragua. Nace con el propósito de guiarte hacia el perfume ideal analizando tus gustos, presupuesto y estilo de vida a través de un test interactivo.</p>
+                <div class="modal-cards">
+                    <div class="modal-card">
+                        <h3>Misión</h3>
+                        <p>Simplificar la elección del perfume ideal a nivel nacional en Nicaragua mediante un test interactivo, conectando a las personas con fragancias que se adapten perfectamente a su estilo de vida, ocasión y presupuesto.</p>
+                    </div>
+                    <div class="modal-card">
+                        <h3>Visión</h3>
+                        <p>Convertirnos en la plataforma líder en Nicaragua para la recomendación y descubrimiento de perfumería (diseñador, árabe y de nicho), transformando la forma en que los nicaragüenses encuentran su firma olfativa.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal() {
+            document.getElementById('acercaModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('acercaModal').classList.remove('active');
+        }
+
+     
+        document.getElementById('acercaModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+
+</body>
+</html>

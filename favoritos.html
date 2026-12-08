@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
+    <title>Favoritos - Perfume Match</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./config.js"></script>
+</head>
+<body>
+
+    <nav class="navbar navbar-auth">
+        <div class="navbar-left">
+            <span class="navbar-user" id="navbar-user"></span>
+        </div>
+        <div class="navbar-right">
+            <button class="navbar-menu-btn" id="navbar-menu-btn" aria-label="Más opciones" aria-expanded="false" aria-controls="navbar-dropdown">
+                <span>Más</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <div class="navbar-dropdown" id="navbar-dropdown" role="menu" aria-hidden="true">
+                <a href="catalogo.html" class="dropdown-item" role="menuitem">Catálogo</a>
+                <a href="favoritos.html" class="dropdown-item" role="menuitem">Favoritos</a>
+                <a href="cuenta.html" class="dropdown-item" role="menuitem">Cuenta</a>
+                <a href="#" onclick="openModal()" class="dropdown-item" role="menuitem">Acerca de</a>
+            </div>
+        </div>
+    </nav>
+
+    <img src="log-removebg-preview.png" alt="Perfume Match Logo" class="floating-logo">
+
+    <div class="main-container">
+        <div class="titulo-brand-izquierdo">
+            <img src="log-removebg-preview.png" class="icono-izq" alt="Logo">
+            <h1>Perfume Match</h1>
+            <img src="a6211d96621b8e5cd5a13c7f314ebcb8-removebg-preview.png" class="icono-der" alt="Corazón">
+        </div>
+
+        <div class="favorites-page">
+            <div class="favorites-header">
+                <h2>Mis favoritos</h2>
+                <p id="favorites-count">0 perfumes guardados</p>
+                <a href="catalogo.html" class="btn-browse-catalog">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span>Explorar catálogo</span>
+                </a>
+            </div>
+
+            <div class="recommendations-grid" id="favorites-grid">
+            </div>
+
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <h3>Aún no tienes favoritos</h3>
+                <p>Explora el catálogo y guarda los perfumes que te gusten.</p>
+                <a href="catalogo.html" class="btn-brown">Ir al catálogo</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="acercaModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-header">
+                <img src="log-removebg-preview.png" class="modal-logo" alt="Logo">
+                <h2>Acerca de Perfume Match</h2>
+            </div>
+            <div class="modal-body">
+                <p>Perfume Match es el primer asistente personal de fragancias en Nicaragua. Nace con el propósito de guiarte hacia el perfume ideal analizando tus gustos, presupuesto y estilo de vida a través de un test interactivo.</p>
+                <div class="modal-cards">
+                    <div class="modal-card">
+                        <h3>Misión</h3>
+                        <p>Simplificar la elección del perfume ideal a nivel nacional en Nicaragua mediante un test interactivo, conectando a las personas con fragancias que se adapten perfectamente a su estilo de vida, ocasión y presupuesto.</p>
+                    </div>
+                    <div class="modal-card">
+                        <h3>Visión</h3>
+                        <p>Convertirnos en la plataforma líder en Nicaragua para la recomendación y descubrimiento de perfumería (diseñador, árabe y de nicho), transformando la forma en que los nicaragüenses encuentran su firma olfativa.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function verificarSesion() {
+            const sesion = obtenerSesion();
+            if (!sesion || !sesion.token) {
+                window.location.replace('Inicio de sesion.html');
+                return false;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/sesion`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + sesion.token
+                    }
+                });
+
+                if (!response.ok) {
+                    cerrarSesion();
+                    window.location.replace('Inicio de sesion.html');
+                    return false;
+                }
+
+                const data = await response.json();
+                guardarSesion(sesion.token, { id: data.user.id, nombre: data.user.nombre, email: data.user.correo });
+                loadUserName();
+                return true;
+            } catch (err) {
+                console.error('Error verificando sesión:', err);
+                window.location.replace('Inicio de sesion.html');
+                return false;
+            }
+        }
+
+        verificarSesion();
+
+        const PERFUME_CATALOG = [
+            { id: 1, nombre: "Terre d'Hermès", aroma: "amaderado", usuario: "hombre", enfoque: "disenador", presupuesto: "70-100", ocasion: "diario", precio: "$70 - $100", imagen: "terre dhermes.jpg" },
+            { id: 2, nombre: "Tom Ford Oud Wood", aroma: "amaderado", usuario: "hombre", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "tom ford.jpg" },
+            { id: 3, nombre: "Lattafa Oud for Glory", aroma: "amaderado", usuario: "hombre", enfoque: "arabe", presupuesto: "20-40", ocasion: "fiestas", precio: "$20 - $40", imagen: "Lattafa Oud for Glory.png" },
+            { id: 4, nombre: "Bleu de Chanel (Parfum)", aroma: "amaderado", usuario: "hombre", enfoque: "disenador", presupuesto: "100+", ocasion: "citas", precio: "Más de $100", imagen: "Bleu de Chanel (Parfum).jpg" },
+            { id: 5, nombre: "Maison Margiela By the Fireplace", aroma: "amaderado", usuario: "mujer", enfoque: "nicho", presupuesto: "100+", ocasion: "citas", precio: "Más de $100", imagen: "Maison Margiela By the Fireplace.jpg" },
+            { id: 6, nombre: "Acqua di Giò Profondo", aroma: "citrico", usuario: "hombre", enfoque: "disenador", presupuesto: "70-100", ocasion: "diario", precio: "$70 - $100", imagen: "Acqua di Giò Profondo.jpg" },
+            { id: 7, nombre: "Dolce & Gabbana Light Blue", aroma: "citrico", usuario: "mujer", enfoque: "disenador", presupuesto: "40-70", ocasion: "diario", precio: "$40 - $70", imagen: "Dolce & Gabbana Light Blue.jpg" },
+            { id: 8, nombre: "Armaf Club de Nuit Intense Man", aroma: "citrico", usuario: "hombre", enfoque: "arabe", presupuesto: "20-40", ocasion: "fiestas", precio: "$20 - $40", imagen: "Armaf Club de Nuit Intense Man.jpg" },
+            { id: 9, nombre: "Xerjoff Nio", aroma: "citrico", usuario: "hombre", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "Xerjoff Nio.png" },
+            { id: 10, nombre: "Versace Pour Homme", aroma: "citrico", usuario: "hombre", enfoque: "disenador", presupuesto: "40-70", ocasion: "diario", precio: "$40 - $70", imagen: "Versace Pour Homme.jpg" },
+            { id: 11, nombre: "Jean Paul Gaultier Le Male Le Parfum", aroma: "dulce", usuario: "hombre", enfoque: "disenador", presupuesto: "70-100", ocasion: "citas", precio: "$70 - $100", imagen: "Jean Paul Gaultier Le Male Le Parfum.jpeg" },
+            { id: 12, nombre: "Ariana Grande Cloud", aroma: "dulce", usuario: "mujer", enfoque: "disenador", presupuesto: "20-40", ocasion: "diario", precio: "$20 - $40", imagen: "Ariana Grande Cloud.jpeg" },
+            { id: 13, nombre: "Lattafa Khamrah", aroma: "dulce", usuario: "unisex", enfoque: "arabe", presupuesto: "20-40", ocasion: "citas", precio: "$20 - $40", imagen: "Lattafa Khamrah.jpg" },
+            { id: 14, nombre: "Yves Saint Laurent Black Opium", aroma: "dulce", usuario: "mujer", enfoque: "disenador", presupuesto: "100+", ocasion: "fiestas", precio: "Más de $100", imagen: "Yves Saint Laurent Black Opium.jpg" },
+            { id: 15, nombre: "Parfums de Marly Delina Exclusif", aroma: "dulce", usuario: "mujer", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "Parfums de Marly Delina Exclusif.jpg" },
+            { id: 16, nombre: "Nautica Voyage", aroma: "fresco", usuario: "hombre", enfoque: "disenador", presupuesto: "20-40", ocasion: "diario", precio: "$20 - $40", imagen: "Nautica Voyage.png" },
+            { id: 17, nombre: "Jo Malone Wood Sage & Sea Salt", aroma: "fresco", usuario: "mujer", enfoque: "nicho", presupuesto: "70-100", ocasion: "diario", precio: "$70 - $100", imagen: "Jo Malone Wood Sage & Sea Salt.jpg" },
+            { id: 18, nombre: "Rasasi Hawas", aroma: "fresco", usuario: "hombre", enfoque: "arabe", presupuesto: "40-70", ocasion: "fiestas", precio: "$40 - $70", imagen: "Rasasi Hawas.jpg" },
+            { id: 19, nombre: "Issey Miyake L'Eau d'Issey", aroma: "fresco", usuario: "mujer", enfoque: "disenador", presupuesto: "40-70", ocasion: "diario", precio: "$40 - $70", imagen: "Issey Miyake L'Eau d'Issey.jpg" },
+            { id: 20, nombre: "Davidoff Cool Water", aroma: "fresco", usuario: "hombre", enfoque: "disenador", presupuesto: "20-40", ocasion: "diario", precio: "$20 - $40", imagen: "Davidoff Cool Water.jpg" },
+            { id: 21, nombre: "Dior Sauvage Elixir", aroma: "intenso", usuario: "hombre", enfoque: "disenador", presupuesto: "100+", ocasion: "citas", precio: "Más de $100", imagen: "Dior Sauvage Elixir.jpg" },
+            { id: 22, nombre: "Afnan Supremacy Not Only Intense", aroma: "intenso", usuario: "hombre", enfoque: "arabe", presupuesto: "40-70", ocasion: "fiestas", precio: "$40 - $70", imagen: "Afnan Supremacy Not Only Intense.jpg" },
+            { id: 23, nombre: "Tom Ford Tobacco Vanille", aroma: "intenso", usuario: "unisex", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "Tom Ford Tobacco Vanille.jpg" },
+            { id: 24, nombre: "Mugler Alien", aroma: "intenso", usuario: "mujer", enfoque: "disenador", presupuesto: "70-100", ocasion: "fiestas", precio: "$70 - $100", imagen: "Mugler Alien.png" },
+            { id: 25, nombre: "Lattafa Asad", aroma: "intenso", usuario: "hombre", enfoque: "arabe", presupuesto: "20-40", ocasion: "citas", precio: "$20 - $40", imagen: "Lattafa Asad.png" },
+            { id: 26, nombre: "Carolina Herrera Good Girl", aroma: "floral", usuario: "mujer", enfoque: "disenador", presupuesto: "100+", ocasion: "citas", precio: "Más de $100", imagen: "Carolina Herrera Good Girl.jpg" },
+            { id: 28, nombre: "Lancôme La Vie Est Belle", aroma: "floral", usuario: "mujer", enfoque: "disenador", presupuesto: "70-100", ocasion: "diario", precio: "$70 - $100", imagen: "Lancôme La Vie Est Belle.jpg" },
+            { id: 29, nombre: "Swiss Arabian Shaghaf Oud", aroma: "floral", usuario: "mujer", enfoque: "arabe", presupuesto: "20-40", ocasion: "especiales", precio: "$20 - $40", imagen: "Swiss Arabian Shaghaf Oud.jpg" },
+            { id: 30, nombre: "Gucci Bloom", aroma: "floral", usuario: "mujer", enfoque: "disenador", presupuesto: "70-100", ocasion: "diario", precio: "$70 - $100", imagen: "Gucci Bloom.png" },
+            { id: 31, nombre: "Afnan 9PM", aroma: "dulce", usuario: "hombre", enfoque: "arabe", presupuesto: "20-40", ocasion: "fiestas", precio: "$20 - $40", imagen: "Afnan 9PM.jpg" },
+            { id: 32, nombre: "Lattafa Yara", aroma: "dulce", usuario: "mujer", enfoque: "arabe", presupuesto: "20-40", ocasion: "diario", precio: "$20 - $40", imagen: "Lattafa Yara.jpg" },
+            { id: 33, nombre: "Club de Nuit Woman (Armaf)", aroma: "floral", usuario: "mujer", enfoque: "arabe", presupuesto: "20-40", ocasion: "diario", precio: "$20 - $40", imagen: "Club de Nuit Woman (Armaf).jpg" },
+            { id: 34, nombre: "Al Haramain Detour Noir", aroma: "amaderado", usuario: "hombre", enfoque: "arabe", presupuesto: "20-40", ocasion: "citas", precio: "$20 - $40", imagen: "Al Haramain Detour Noir.jpg" },
+            { id: 35, nombre: "Rasasi La Yuqawam", aroma: "intenso", usuario: "hombre", enfoque: "arabe", presupuesto: "40-70", ocasion: "especiales", precio: "$40 - $70", imagen: "Rasasi La Yuqawam.png" },
+            { id: 36, nombre: "Creed Aventus", aroma: "citrico", usuario: "hombre", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "Creed Aventus.png" },
+            { id: 37, nombre: "Maison Francis Kurkdjian Baccarat Rouge 540", aroma: "dulce", usuario: "unisex", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "Maison Francis Kurkdjian Baccarat Rouge 540.jpg" },
+            { id: 38, nombre: "Xerjoff Erba Pura", aroma: "dulce", usuario: "unisex", enfoque: "nicho", presupuesto: "100+", ocasion: "fiestas", precio: "Más de $100", imagen: "Xerjoff Erba Pura.jpg" },
+            { id: 39, nombre: "Roja Parfums Elysium", aroma: "fresco", usuario: "hombre", enfoque: "nicho", presupuesto: "100+", ocasion: "diario", precio: "Más de $100", imagen: "Roja Parfums Elysium.jpg" },
+            { id: 40, nombre: "Byredo Gypsy Water", aroma: "fresco", usuario: "unisex", enfoque: "nicho", presupuesto: "100+", ocasion: "diario", precio: "Más de $100", imagen: "Byredo Gypsy Water.jpg" }
+        ];
+
+        function openModal() {
+            document.getElementById('acercaModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('acercaModal').classList.remove('active');
+        }
+
+        document.getElementById('acercaModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        const navbarUser = document.getElementById('navbar-user');
+        const menuBtn = document.getElementById('navbar-menu-btn');
+        const dropdown = document.getElementById('navbar-dropdown');
+
+        function loadUserName() {
+            const sesion = obtenerSesion();
+            const userName = sesion && sesion.usuario ? sesion.usuario.nombre : '';
+            if (userName && userName.trim() !== '' && userName !== 'Usuario') {
+                navbarUser.textContent = userName;
+            } else {
+                navbarUser.textContent = '';
+            }
+        }
+
+        menuBtn.addEventListener('click', function() {
+            const isExpanded = menuBtn.getAttribute('aria-expanded') === 'true';
+            menuBtn.setAttribute('aria-expanded', !isExpanded);
+            dropdown.setAttribute('aria-hidden', isExpanded);
+            dropdown.classList.toggle('is-visible', !isExpanded);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!menuBtn.contains(e.target) && !dropdown.contains(e.target)) {
+                menuBtn.setAttribute('aria-expanded', 'false');
+                dropdown.setAttribute('aria-hidden', 'true');
+                dropdown.classList.remove('is-visible');
+            }
+        });
+
+        function getFavoriteIds() {
+            const favs = localStorage.getItem('perfumeMatchFavorites');
+            return favs ? JSON.parse(favs) : [];
+        }
+
+        function toggleFavorite(perfumeId) {
+            let favorites = getFavoriteIds();
+            const index = favorites.indexOf(perfumeId);
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push(perfumeId);
+            }
+            localStorage.setItem('perfumeMatchFavorites', JSON.stringify(favorites));
+            renderFavorites();
+        }
+
+        function isFavorite(perfumeId) {
+            return getFavoriteIds().includes(perfumeId);
+        }
+
+        function createPerfumeCard(perfume) {
+            const fav = isFavorite(perfume.id);
+
+            const card = document.createElement('div');
+            card.className = 'perfume-card';
+            card.setAttribute('data-aroma', perfume.aroma);
+            card.setAttribute('data-enfoque', perfume.enfoque);
+            card.setAttribute('data-usuario', perfume.usuario);
+
+            card.innerHTML = `
+                <div class="perfume-card-content">
+                    <h3 class="perfume-name">${perfume.nombre}</h3>
+                    <img src="./${perfume.imagen}" alt="${perfume.nombre}" class="perfume-image" onerror="this.closest('.perfume-card').style.display='none'">
+                    <div class="perfume-meta">
+                        <span class="perfume-tag">${perfume.usuario.charAt(0).toUpperCase() + perfume.usuario.slice(1)}</span>
+                        <span class="perfume-tag">${perfume.enfoque.charAt(0).toUpperCase() + perfume.enfoque.slice(1)}</span>
+                    </div>
+                    <div class="perfume-price">${perfume.precio}</div>
+                    <button class="btn-favorite is-favorite" aria-label="Quitar de favoritos" data-id="${perfume.id}">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+
+            card.querySelector('.btn-favorite').addEventListener('click', function() {
+                toggleFavorite(perfume.id);
+            });
+
+            return card;
+        }
+
+        function renderFavorites() {
+            const grid = document.getElementById('favorites-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countOutput = document.getElementById('favorites-count');
+            const favoriteIds = getFavoriteIds();
+
+            const favorites = PERFUME_CATALOG.filter(function(perfume) {
+                return favoriteIds.includes(perfume.id);
+            });
+
+            countOutput.textContent = favorites.length + ' perfume' + (favorites.length !== 1 ? 's' : '') + ' guardado' + (favorites.length !== 1 ? 's' : '');
+
+            if (favorites.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'flex';
+            } else {
+                grid.style.display = 'grid';
+                emptyState.style.display = 'none';
+                grid.innerHTML = '';
+                favorites.forEach(function(perfume) {
+                    const card = createPerfumeCard(perfume);
+                    grid.appendChild(card);
+                });
+            }
+        }
+
+        loadUserName();
+        renderFavorites();
+    </script>
+
+</body>
+</html>

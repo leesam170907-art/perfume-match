@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
+    <title>Iniciar sesión - Perfume Match</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./config.js"></script>
+    <script src="https://accounts.google.com/gsi/client" onload="iniciarGoogleAuth()" defer></script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="Inicio de sesion.html">Iniciar sesion</a>
+        <a href="#" onclick="openModal()">Acerca de</a>
+    </nav>
+
+    <img src="log-removebg-preview.png" alt="Perfume Match Logo" class="floating-logo">
+
+    <div class="login-page">
+        <div class="login-card">
+            <div class="login-card-header">
+                <h1>
+                    <span class="titulo-container">
+                        <img src="log-removebg-preview.png" class="logo-icono-p" alt="Logo">
+                        Perfume Match
+                        <img src="a6211d96621b8e5cd5a13c7f314ebcb8-removebg-preview.png" class="heart-icon-img" alt="Heart">
+                    </span>
+                </h1>
+            </div>
+
+            <form class="login-form" action="#" method="POST">
+                <fieldset class="auth-fieldset">
+                    <legend>Acceso a tu cuenta</legend>
+
+                    <label for="username">Nombre de usuario</label>
+                    <div class="input-group">
+                        <svg class="icon-user" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <input type="text" id="username" name="username" required minlength="2" maxlength="30" placeholder="Ej. María" autocomplete="username" autofocus aria-describedby="username-hint">
+                    </div>
+                    <span class="field-hint" id="username-hint">Este nombre se mostrará en tu perfil.</span>
+
+                    <label for="correo">Correo electrónico</label>
+                    <div class="input-group">
+                        <svg class="icon-email" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                        </svg>
+                        <input type="email" id="correo" name="correo" required placeholder="tucorreo@ejemplo.com" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="correo-hint">
+                    </div>
+                    <span class="field-hint" id="correo-hint">Usa el correo con el que creaste tu cuenta.</span>
+
+                    <label for="password">Contraseña</label>
+                    <div class="input-group">
+                        <svg class="icon-lock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <input type="password" id="password" name="password" required maxlength="72" placeholder="••••••••" autocomplete="current-password" aria-describedby="password-hint">
+                    </div>
+                    <span class="field-hint" id="password-hint">Ingresa la contraseña de tu cuenta.</span>
+
+                    <output id="login-status" class="field-status" aria-live="polite">Completa tus credenciales para continuar.</output>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-brown btn-with-icon" aria-label="Iniciar sesión">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                                <path d="m10 17 5-5-5-5"></path>
+                                <path d="M15 12H3"></path>
+                            </svg>
+                            <span>Iniciar sesión</span>
+                        </button>
+                        <button type="reset" class="btn-secondary" formnovalidate>Limpiar</button>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+
+        <div class="login-footer">
+            <p>¿No tienes cuenta? <a href="Registro.html">Crear cuenta</a></p>
+            <div class="separator">o</div>
+            <div id="google-btn-container" class="google-btn-wrapper"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="acercaModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-header">
+                <img src="log-removebg-preview.png" class="modal-logo" alt="Logo">
+                <h2>Acerca de Perfume Match</h2>
+            </div>
+            <div class="modal-body">
+                <p>Perfume Match es el primer asistente personal de fragancias en Nicaragua. Nace con el propósito de guiarte hacia el perfume ideal analizando tus gustos, presupuesto y estilo de vida a través de un test interactivo.</p>
+                <div class="modal-cards">
+                    <div class="modal-card">
+                        <h3>Misión</h3>
+                        <p>Simplificar la elección del perfume ideal a nivel nacional en Nicaragua mediante un test interactivo, conectando a las personas con fragancias que se adapten perfectamente a su estilo de vida, ocasión y presupuesto.</p>
+                    </div>
+                    <div class="modal-card">
+                        <h3>Visión</h3>
+                        <p>Convertirnos en la plataforma líder en Nicaragua para la recomendación y descubrimiento de perfumería (diseñador, árabe y de nicho), transformando la forma en que los nicaragüenses encuentran su firma olfativa.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal() {
+            document.getElementById('acercaModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('acercaModal').classList.remove('active');
+        }
+
+        document.getElementById('acercaModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        const loginForm = document.querySelector('.login-form');
+        const loginStatus = document.getElementById('login-status');
+        const loginUsername = document.getElementById('username');
+        const loginEmail = document.getElementById('correo');
+        const loginPassword = document.getElementById('password');
+
+        function updateLoginStatus() {
+            const ready = loginUsername.checkValidity() && loginEmail.checkValidity() && loginPassword.checkValidity();
+            loginStatus.textContent = ready
+                ? 'Credenciales listas. Ya puedes continuar.'
+                : 'Completa tus credenciales para continuar.';
+            loginStatus.classList.toggle('is-ready', ready);
+        }
+
+        loginForm.addEventListener('input', updateLoginStatus);
+        loginForm.addEventListener('reset', function() {
+            setTimeout(updateLoginStatus, 0);
+        });
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const correo = loginEmail.value.trim();
+            const password = loginPassword.value;
+
+            fetch(`${API_BASE_URL}/api/auth/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ correo, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.token) {
+                    // Guardar sesión unificada
+                    localStorage.setItem('perfumeMatchToken', data.token);
+                    localStorage.setItem('perfumeMatchUser', data.user.nombre);
+                    localStorage.setItem('perfumeMatchEmail', data.user.correo);
+                    localStorage.setItem('pm_token', data.token);
+                    localStorage.setItem('pm_usuario', JSON.stringify({
+                        id: data.user.id,
+                        nombre: data.user.nombre,
+                        email: data.user.correo
+                    }));
+
+                    // Migrar criterios si existen
+                    const savedAnswers = sessionStorage.getItem('perfumeMatchAnswers')
+                        || sessionStorage.getItem('pm_criterios')
+                        || localStorage.getItem('pm_criterios');
+                    if (savedAnswers) {
+                        localStorage.setItem('pm_criterios', savedAnswers);
+                        sessionStorage.removeItem('perfumeMatchAnswers');
+                        sessionStorage.removeItem('pm_criterios');
+                        window.location.href = 'recomendaciones.html';
+                    } else {
+                        window.location.href = 'Formulario.html';
+                    }
+                } else {
+                    loginStatus.textContent = data.error || 'Error al iniciar sesión';
+                    loginStatus.classList.remove('is-ready');
+                }
+            })
+            .catch(err => {
+                console.error('Error en login:', err);
+                loginStatus.textContent = 'Error de conexión. Intenta nuevamente.';
+                loginStatus.classList.remove('is-ready');
+            });
+        });
+
+        updateLoginStatus();
+
+        let googleInitialized = false;
+
+        function iniciarGoogleAuth() {
+            // Reintentar cada 200ms hasta que Google Identity esté listo (máx. 5s)
+            let attempts = 0;
+            const maxAttempts = 25;
+            const checkGoogleReady = setInterval(() => {
+                attempts++;
+                if (window.google?.accounts?.id) {
+                    clearInterval(checkGoogleReady);
+                    if (!googleInitialized) {
+                        googleInitialized = true;
+                        renderGoogleButton();
+                    }
+                } else if (attempts >= maxAttempts) {
+                    clearInterval(checkGoogleReady);
+                    console.error('❌ Google Identity no cargó a tiempo');
+                }
+            }, 200);
+        }
+
+        function renderGoogleButton() {
+            const container = document.getElementById('google-btn-container');
+            if (!container || !GOOGLE_CLIENT_ID) {
+                console.warn('⚠️  No se puede renderizar botón Google: clientId no disponible');
+                return;
+            }
+
+            // Limpiar contenedor para evitar duplicados
+            container.innerHTML = '';
+
+            window.google.accounts.id.initialize({
+                client_id: GOOGLE_CLIENT_ID,
+                callback: handleCredentialResponse,
+                auto_select: false
+            });
+
+            window.google.accounts.id.renderButton(
+                container,
+                {
+                    theme: 'outline',
+                    size: 'large',
+                    width: 350,
+                    text: 'continue_with',
+                    logo_alignment: 'left'
+                }
+            );
+        }
+
+        function handleCredentialResponse(response) {
+            // Enviar el token al backend
+            fetch(`${API_BASE_URL}/api/auth/google`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ credential: response.credential })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.token) {
+                    // Guardar sesión unificada
+                    localStorage.setItem('perfumeMatchToken', data.token);
+                    localStorage.setItem('perfumeMatchUser', data.user.nombre);
+                    localStorage.setItem('perfumeMatchEmail', data.user.correo);
+                    localStorage.setItem('pm_token', data.token);
+                    localStorage.setItem('pm_usuario', JSON.stringify({
+                        id: data.user.id,
+                        nombre: data.user.nombre,
+                        email: data.user.correo
+                    }));
+
+                    // Migrar criterios si existen
+                    const savedAnswers = sessionStorage.getItem('perfumeMatchAnswers')
+                        || sessionStorage.getItem('pm_criterios')
+                        || localStorage.getItem('pm_criterios');
+                    if (savedAnswers) {
+                        localStorage.setItem('pm_criterios', savedAnswers);
+                        sessionStorage.removeItem('perfumeMatchAnswers');
+                        sessionStorage.removeItem('pm_criterios');
+
+                        const answers = JSON.parse(savedAnswers);
+                        fetch(`${API_BASE_URL}/api/historial`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer ' + data.token
+                            },
+                            body: JSON.stringify({
+                                criterios_json: answers,
+                                resultados_json: []
+                            })
+                        })
+                        .then(res => res.json())
+                        .then(histData => {
+                            console.log('Historial guardado en SQL Server:', histData);
+                            window.location.href = 'recomendaciones.html';
+                        })
+                        .catch(err => {
+                            console.error('Error guardando historial:', err);
+                            window.location.href = 'recomendaciones.html';
+                        });
+                    } else {
+                        window.location.href = 'Formulario.html';
+                    }
+                } else {
+                    console.error('Error en autenticación:', data.error);
+                    alert('Error al autenticar con Google: ' + (data.error || 'Error desconocido'));
+                }
+            })
+            .catch(err => {
+                console.error('Error en fetch:', err);
+                alert('Error de conexión al autenticar con Google');
+            });
+        }
+
+        // MutationObserver para renderizar cuando el contenedor se vuelva visible
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.addedNodes.length > 0) {
+                    const container = document.getElementById('google-btn-container');
+                    if (container && googleInitialized && container.children.length === 0) {
+                        renderGoogleButton();
+                    }
+                }
+            });
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+
+        // Listener en pageshow para renderizar al volver a la página
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                const container = document.getElementById('google-btn-container');
+                if (container && googleInitialized) {
+                    renderGoogleButton();
+                }
+            }
+        });
+
+        // Inicializar al cargar
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', iniciarGoogleAuth);
+        } else {
+            iniciarGoogleAuth();
+        }
+    </script>
+
+</body>
+</html>

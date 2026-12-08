@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
+    <title>Recomendaciones - Perfume Match</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./config.js"></script>
+</head>
+<body>
+
+    <nav class="navbar navbar-auth">
+        <div class="navbar-left">
+            <span class="navbar-user" id="navbar-user"></span>
+        </div>
+        <div class="navbar-right">
+            <button class="navbar-menu-btn" id="navbar-menu-btn" aria-label="Más opciones" aria-expanded="false" aria-controls="navbar-dropdown">
+                <span>Más</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <div class="navbar-dropdown" id="navbar-dropdown" role="menu" aria-hidden="true">
+                <a href="catalogo.html" class="dropdown-item" role="menuitem">Catálogo</a>
+                <a href="favoritos.html" class="dropdown-item" role="menuitem">Favoritos</a>
+                <a href="cuenta.html" class="dropdown-item" role="menuitem">Cuenta</a>
+                <a href="#" onclick="openModal()" class="dropdown-item" role="menuitem">Acerca de</a>
+            </div>
+        </div>
+    </nav>
+
+    <img src="log-removebg-preview.png" alt="Perfume Match Logo" class="floating-logo">
+
+    <div class="main-container">
+        <div class="titulo-brand-izquierdo">
+            <img src="log-removebg-preview.png" class="icono-izq" alt="Logo">
+            <h1>Perfume Match</h1>
+            <img src="a6211d96621b8e5cd5a13c7f314ebcb8-removebg-preview.png" class="icono-der" alt="Corazón">
+        </div>
+
+        <div class="recommendations-page">
+            <div class="recommendations-header">
+                <h2 id="recommendations-title">Tus recomendaciones</h2>
+                <p id="recommendations-subtitle">Basadas en tus preferencias</p>
+                <a href="Formulario.html" class="btn-adjust-test">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span>Ajustar mi Perfume Match</span>
+                </a>
+            </div>
+
+            <div class="recommendations-grid" id="recommendations-grid">
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="acercaModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-header">
+                <img src="log-removebg-preview.png" class="modal-logo" alt="Logo">
+                <h2>Acerca de Perfume Match</h2>
+            </div>
+            <div class="modal-body">
+                <p>Perfume Match es el primer asistente personal de fragancias en Nicaragua. Nace con el propósito de guiarte hacia el perfume ideal analizando tus gustos, presupuesto y estilo de vida a través de un test interactivo.</p>
+                <div class="modal-cards">
+                    <div class="modal-card">
+                        <h3>Misión</h3>
+                        <p>Simplificar la elección del perfume ideal a nivel nacional en Nicaragua mediante un test interactivo, conectando a las personas con fragancias que se adapten perfectamente a su estilo de vida, ocasión y presupuesto.</p>
+                    </div>
+                    <div class="modal-card">
+                        <h3>Visión</h3>
+                        <p>Convertirnos en la plataforma líder en Nicaragua para la recomendación y descubrimiento de perfumería (diseñador, árabe y de nicho), transformando la forma en que los nicaragüenses encuentran su firma olfativa.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLoggedIn = false;
+        let PERFUME_CATALOG = [];
+
+        // Catálogo de respaldo si la API no responde (misma estructura que normalizePerfumeFromDB)
+        const FALLBACK_CATALOG = [
+            { id: 1, nombre: "Terre d'Hermès", aroma: "amaderado", usuario: "hombre", enfoque: "disenador", presupuesto: "70-100", ocasion: "diario", precio: "$70 - $100", imagen: "terre dhermes.jpg" },
+            { id: 2, nombre: "Tom Ford Oud Wood", aroma: "amaderado", usuario: "hombre", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "tom ford.jpg" },
+            { id: 3, nombre: "Lattafa Oud for Glory", aroma: "amaderado", usuario: "hombre", enfoque: "arabe", presupuesto: "20-40", ocasion: "fiestas", precio: "$20 - $40", imagen: "Lattafa Oud for Glory.png" },
+            { id: 4, nombre: "Bleu de Chanel (Parfum)", aroma: "amaderado", usuario: "hombre", enfoque: "disenador", presupuesto: "100+", ocasion: "citas", precio: "Más de $100", imagen: "Bleu de Chanel (Parfum).jpg" },
+            { id: 5, nombre: "Maison Margiela By the Fireplace", aroma: "amaderado", usuario: "mujer", enfoque: "nicho", presupuesto: "100+", ocasion: "citas", precio: "Más de $100", imagen: "Maison Margiela By the Fireplace.jpg" },
+            { id: 6, nombre: "Acqua di Giò Profondo", aroma: "citrico", usuario: "hombre", enfoque: "disenador", presupuesto: "70-100", ocasion: "diario", precio: "$70 - $100", imagen: "Acqua di Giò Profondo.jpg" },
+            { id: 7, nombre: "Dolce & Gabbana Light Blue", aroma: "citrico", usuario: "mujer", enfoque: "disenador", presupuesto: "40-70", ocasion: "diario", precio: "$40 - $70", imagen: "Dolce & Gabbana Light Blue.jpg" },
+            { id: 8, nombre: "Armaf Club de Nuit Intense Man", aroma: "citrico", usuario: "hombre", enfoque: "arabe", presupuesto: "20-40", ocasion: "fiestas", precio: "$20 - $40", imagen: "Armaf Club de Nuit Intense Man.jpg" },
+            { id: 9, nombre: "Xerjoff Nio", aroma: "citrico", usuario: "hombre", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "Xerjoff Nio.png" },
+            { id: 10, nombre: "Versace Pour Homme", aroma: "citrico", usuario: "hombre", enfoque: "disenador", presupuesto: "40-70", ocasion: "diario", precio: "$40 - $70", imagen: "Versace Pour Homme.jpg" },
+            { id: 11, nombre: "Jean Paul Gaultier Le Male Le Parfum", aroma: "dulce", usuario: "hombre", enfoque: "disenador", presupuesto: "70-100", ocasion: "citas", precio: "$70 - $100", imagen: "Jean Paul Gaultier Le Male Le Parfum.jpeg" },
+            { id: 12, nombre: "Ariana Grande Cloud", aroma: "dulce", usuario: "mujer", enfoque: "disenador", presupuesto: "20-40", ocasion: "diario", precio: "$20 - $40", imagen: "Ariana Grande Cloud.jpeg" },
+            { id: 13, nombre: "Lattafa Khamrah", aroma: "dulce", usuario: "unisex", enfoque: "arabe", presupuesto: "20-40", ocasion: "citas", precio: "$20 - $40", imagen: "Lattafa Khamrah.jpg" },
+            { id: 14, nombre: "Yves Saint Laurent Black Opium", aroma: "dulce", usuario: "mujer", enfoque: "disenador", presupuesto: "100+", ocasion: "fiestas", precio: "Más de $100", imagen: "Yves Saint Laurent Black Opium.jpg" },
+            { id: 15, nombre: "Parfums de Marly Delina Exclusif", aroma: "dulce", usuario: "mujer", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "Parfums de Marly Delina Exclusif.jpg" },
+            { id: 16, nombre: "Nautica Voyage", aroma: "fresco", usuario: "hombre", enfoque: "disenador", presupuesto: "20-40", ocasion: "diario", precio: "$20 - $40", imagen: "Nautica Voyage.png" },
+            { id: 17, nombre: "Jo Malone Wood Sage & Sea Salt", aroma: "fresco", usuario: "mujer", enfoque: "nicho", presupuesto: "70-100", ocasion: "diario", precio: "$70 - $100", imagen: "Jo Malone Wood Sage & Sea Salt.jpg" },
+            { id: 18, nombre: "Rasasi Hawas", aroma: "fresco", usuario: "hombre", enfoque: "arabe", presupuesto: "40-70", ocasion: "fiestas", precio: "$40 - $70", imagen: "Rasasi Hawas.jpg" },
+            { id: 19, nombre: "Issey Miyake L'Eau d'Issey", aroma: "fresco", usuario: "mujer", enfoque: "disenador", presupuesto: "40-70", ocasion: "diario", precio: "$40 - $70", imagen: "Issey Miyake L'Eau d'Issey.jpg" },
+            { id: 20, nombre: "Davidoff Cool Water", aroma: "fresco", usuario: "hombre", enfoque: "disenador", presupuesto: "20-40", ocasion: "diario", precio: "$20 - $40", imagen: "Davidoff Cool Water.jpg" },
+            { id: 21, nombre: "Dior Sauvage Elixir", aroma: "intenso", usuario: "hombre", enfoque: "disenador", presupuesto: "100+", ocasion: "citas", precio: "Más de $100", imagen: "Dior Sauvage Elixir.jpg" },
+            { id: 22, nombre: "Afnan Supremacy Not Only Intense", aroma: "intenso", usuario: "hombre", enfoque: "arabe", presupuesto: "40-70", ocasion: "fiestas", precio: "$40 - $70", imagen: "Afnan Supremacy Not Only Intense.jpg" },
+            { id: 23, nombre: "Tom Ford Tobacco Vanille", aroma: "intenso", usuario: "unisex", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "Tom Ford Tobacco Vanille.jpg" },
+            { id: 24, nombre: "Mugler Alien", aroma: "intenso", usuario: "mujer", enfoque: "disenador", presupuesto: "70-100", ocasion: "fiestas", precio: "$70 - $100", imagen: "Mugler Alien.png" },
+            { id: 25, nombre: "Lattafa Asad", aroma: "intenso", usuario: "hombre", enfoque: "arabe", presupuesto: "20-40", ocasion: "citas", precio: "$20 - $40", imagen: "Lattafa Asad.png" },
+            { id: 26, nombre: "Carolina Herrera Good Girl", aroma: "floral", usuario: "mujer", enfoque: "disenador", presupuesto: "100+", ocasion: "citas", precio: "Más de $100", imagen: "Carolina Herrera Good Girl.jpg" },
+            { id: 28, nombre: "Lancôme La Vie Est Belle", aroma: "floral", usuario: "mujer", enfoque: "disenador", presupuesto: "70-100", ocasion: "diario", precio: "$70 - $100", imagen: "Lancôme La Vie Est Belle.jpg" },
+            { id: 29, nombre: "Swiss Arabian Shaghaf Oud", aroma: "floral", usuario: "mujer", enfoque: "arabe", presupuesto: "20-40", ocasion: "especiales", precio: "$20 - $40", imagen: "Swiss Arabian Shaghaf Oud.jpg" },
+            { id: 30, nombre: "Gucci Bloom", aroma: "floral", usuario: "mujer", enfoque: "disenador", presupuesto: "70-100", ocasion: "diario", precio: "$70 - $100", imagen: "Gucci Bloom.png" },
+            { id: 31, nombre: "Afnan 9PM", aroma: "dulce", usuario: "hombre", enfoque: "arabe", presupuesto: "20-40", ocasion: "fiestas", precio: "$20 - $40", imagen: "Afnan 9PM.jpg" },
+            { id: 32, nombre: "Lattafa Yara", aroma: "dulce", usuario: "mujer", enfoque: "arabe", presupuesto: "20-40", ocasion: "diario", precio: "$20 - $40", imagen: "Lattafa Yara.jpg" },
+            { id: 33, nombre: "Club de Nuit Woman (Armaf)", aroma: "floral", usuario: "mujer", enfoque: "arabe", presupuesto: "20-40", ocasion: "diario", precio: "$20 - $40", imagen: "Club de Nuit Woman (Armaf).jpg" },
+            { id: 34, nombre: "Al Haramain Detour Noir", aroma: "amaderado", usuario: "hombre", enfoque: "arabe", presupuesto: "20-40", ocasion: "citas", precio: "$20 - $40", imagen: "Al Haramain Detour Noir.jpg" },
+            { id: 35, nombre: "Rasasi La Yuqawam", aroma: "intenso", usuario: "hombre", enfoque: "arabe", presupuesto: "40-70", ocasion: "especiales", precio: "$40 - $70", imagen: "Rasasi La Yuqawam.png" },
+            { id: 36, nombre: "Creed Aventus", aroma: "citrico", usuario: "hombre", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "Creed Aventus.png" },
+            { id: 37, nombre: "Maison Francis Kurkdjian Baccarat Rouge 540", aroma: "dulce", usuario: "unisex", enfoque: "nicho", presupuesto: "100+", ocasion: "especiales", precio: "Más de $100", imagen: "Maison Francis Kurkdjian Baccarat Rouge 540.jpg" },
+            { id: 38, nombre: "Xerjoff Erba Pura", aroma: "dulce", usuario: "unisex", enfoque: "nicho", presupuesto: "100+", ocasion: "fiestas", precio: "Más de $100", imagen: "Xerjoff Erba Pura.jpg" },
+            { id: 39, nombre: "Roja Parfums Elysium", aroma: "fresco", usuario: "hombre", enfoque: "nicho", presupuesto: "100+", ocasion: "diario", precio: "Más de $100", imagen: "Roja Parfums Elysium.jpg" },
+            { id: 40, nombre: "Byredo Gypsy Water", aroma: "fresco", usuario: "unisex", enfoque: "nicho", presupuesto: "100+", ocasion: "diario", precio: "Más de $100", imagen: "Byredo Gypsy Water.jpg" }
+        ];
+
+        async function verificarSesion() {
+            const sesion = obtenerSesion();
+            if (!sesion || !sesion.token) {
+                // Invitado: ver recomendaciones sin cuenta
+                isLoggedIn = false;
+                return false;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/sesion`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + sesion.token
+                    }
+                });
+
+                if (!response.ok) {
+                    cerrarSesion();
+                    isLoggedIn = false;
+                    return false;
+                }
+
+                const data = await response.json();
+                guardarSesion(sesion.token, { id: data.user.id, nombre: data.user.nombre, email: data.user.correo });
+                isLoggedIn = true;
+                loadUserName();
+                return true;
+            } catch (err) {
+                console.error('Error verificando sesión:', err);
+                isLoggedIn = false;
+                return false;
+            }
+        }
+
+        async function fetchCatalogFromServer() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/perfumes`);
+                if (!response.ok) {
+                    console.error('Error fetching perfumes:', response.statusText);
+                    return [];
+                }
+                const data = await response.json();
+                return data.perfumes || [];
+            } catch (err) {
+                console.error('Error fetching perfumes:', err);
+                return [];
+            }
+        }
+
+        function normalizePerfumeFromDB(dbPerfume) {
+            return {
+                id: dbPerfume.id,
+                nombre: dbPerfume.nombre,
+                aroma: dbPerfume.familia_aromatica,
+                usuario: dbPerfume.usuario_objetivo,
+                enfoque: dbPerfume.enfoque,
+                presupuesto: dbPerfume.presupuesto,
+                ocasion: dbPerfume.ocasion,
+                notas_salida: dbPerfume.notas_salida,
+                notas_corazon: dbPerfume.notas_corazon,
+                notas_fondo: dbPerfume.notas_fondo,
+                acordes: dbPerfume.acordes_json ? JSON.parse(dbPerfume.acordes_json) : [],
+                imagen: dbPerfume.imagen,
+                precio: dbPerfume.precio
+            };
+        }
+
+        async function init() {
+            await verificarSesion();
+            const dbPerfumes = await fetchCatalogFromServer();
+            PERFUME_CATALOG = dbPerfumes.length > 0
+                ? dbPerfumes.map(normalizePerfumeFromDB)
+                : FALLBACK_CATALOG;
+            loadUserName();
+            await renderRecommendations();
+        }
+
+        init();
+
+        function openModal() {
+            document.getElementById('acercaModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('acercaModal').classList.remove('active');
+        }
+
+        document.getElementById('acercaModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        const navbarUser = document.getElementById('navbar-user');
+        const menuBtn = document.getElementById('navbar-menu-btn');
+        const dropdown = document.getElementById('navbar-dropdown');
+
+        function loadUserName() {
+            const sesion = obtenerSesion();
+            const userName = sesion && sesion.usuario ? sesion.usuario.nombre : '';
+            if (userName && userName.trim() !== '' && userName !== 'Usuario') {
+                navbarUser.textContent = userName;
+            } else {
+                navbarUser.textContent = '';
+            }
+        }
+
+        menuBtn.addEventListener('click', function() {
+            const isExpanded = menuBtn.getAttribute('aria-expanded') === 'true';
+            menuBtn.setAttribute('aria-expanded', !isExpanded);
+            dropdown.setAttribute('aria-hidden', isExpanded);
+            dropdown.classList.toggle('is-visible', !isExpanded);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!menuBtn.contains(e.target) && !dropdown.contains(e.target)) {
+                menuBtn.setAttribute('aria-expanded', 'false');
+                dropdown.setAttribute('aria-hidden', 'true');
+                dropdown.classList.remove('is-visible');
+            }
+        });
+
+        function getFavoriteIds() {
+            const favs = localStorage.getItem('perfumeMatchFavorites');
+            return favs ? JSON.parse(favs) : [];
+        }
+
+        function toggleFavorite(perfumeId) {
+            let favorites = getFavoriteIds();
+            const index = favorites.indexOf(perfumeId);
+            const isAdding = index === -1;
+
+            if (isAdding) {
+                favorites.push(perfumeId);
+            } else {
+                favorites.splice(index, 1);
+            }
+
+            localStorage.setItem('perfumeMatchFavorites', JSON.stringify(favorites));
+
+            if (isLoggedIn) {
+                const sesion = obtenerSesion();
+                fetch(`${API_BASE_URL}/api/favoritos/toggle`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + sesion.token
+                    },
+                    body: JSON.stringify({ perfume_id: perfumeId })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    console.log('Favorito guardado en SQL Server:', data);
+                })
+                .catch(err => {
+                    console.error('Error guardando favorito en SQL Server:', err);
+                });
+            }
+
+            renderRecommendations();
+        }
+
+        function isFavorite(perfumeId) {
+            return getFavoriteIds().includes(perfumeId);
+        }
+
+        function normalizar(texto) {
+            if (!texto) return '';
+            return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+        }
+
+        async function getRecommendations() {
+            let answers = null;
+
+            // Try to get criteria from unified key
+            const answersStr = localStorage.getItem('pm_criterios') || sessionStorage.getItem('pm_criterios') || localStorage.getItem('perfumeMatchAnswers') || sessionStorage.getItem('perfumeMatchAnswers');
+
+            if (answersStr) {
+                answers = JSON.parse(answersStr);
+            } else if (isLoggedIn) {
+                // Fallback: try to get last search from historial
+                try {
+                    const sesion = obtenerSesion();
+                    const response = await fetch(`${API_BASE_URL}/api/historial`, {
+                        headers: {
+                            'Authorization': 'Bearer ' + sesion.token
+                        }
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.historial && data.historial.length > 0) {
+                            const lastSearch = data.historial[0];
+                            answers = JSON.parse(lastSearch.criterios_json);
+                            // Save to unified key for future use
+                            localStorage.setItem('pm_criterios', JSON.stringify(answers));
+                        }
+                    }
+                } catch (err) {
+                    console.error('Error fetching historial:', err);
+                }
+            }
+
+            // Soporta claves del cuestionario (pm_criterios) y nombres alternativos
+            const usuarioUsuario = answers ? normalizar(answers.usuario || answers.usuario_objetivo) : null;
+            const usuarioAroma = answers ? normalizar(answers.aroma || answers.familia_aromatica) : null;
+            const usuarioEnfoque = answers ? normalizar(answers.enfoque) : null;
+            const usuarioPresupuesto = answers ? normalizar(answers.presupuesto) : null;
+            const usuarioUso = answers ? normalizar(answers.uso || answers.ocasion) : null;
+            const usuarioNota = answers ? normalizar(answers.nota_principal) : null;
+
+            const scored = PERFUME_CATALOG.map(function(perfume) {
+                const perfumeUsuario = normalizar(perfume.usuario);
+                const perfumeAroma = normalizar(perfume.aroma);
+                const perfumeEnfoque = normalizar(perfume.enfoque);
+                const perfumePresupuesto = normalizar(perfume.presupuesto);
+                const perfumeOcasion = normalizar(perfume.ocasion);
+
+                let score = 0;
+                let matches = [];
+
+                if (usuarioUsuario) {
+                    if (usuarioUsuario === 'hombre' && perfumeUsuario === 'mujer') {
+                        return { perfume: perfume, score: -1, matches: [] };
+                    }
+                    if (usuarioUsuario === 'mujer' && perfumeUsuario === 'hombre') {
+                        return { perfume: perfume, score: -1, matches: [] };
+                    }
+                    if (perfumeUsuario === 'unisex' || perfumeUsuario === usuarioUsuario) {
+                        score += 1;
+                        matches.push('usuario');
+                    }
+                }
+
+                if (usuarioAroma && perfumeAroma) {
+                    if (normalizar(perfumeAroma) === usuarioAroma) {
+                        score += 3;
+                        matches.push('aroma');
+                    }
+                }
+
+                if (usuarioEnfoque && perfumeEnfoque) {
+                    if (normalizar(perfumeEnfoque) === usuarioEnfoque) {
+                        score += 3;
+                        matches.push('enfoque');
+                    }
+                }
+
+                if (usuarioPresupuesto && perfumePresupuesto) {
+                    if (normalizar(perfumePresupuesto) === usuarioPresupuesto) {
+                        score += 2;
+                        matches.push('presupuesto');
+                    }
+                }
+
+                if (usuarioUso && perfumeOcasion) {
+                    if (normalizar(perfumeOcasion) === usuarioUso) {
+                        score += 2;
+                        matches.push('ocasion');
+                    }
+                }
+
+                if (usuarioNota && (perfumeAroma || perfumeOcasion)) {
+                    const textoPerfume = normalizar(perfumeAroma + ' ' + perfumeOcasion);
+                    if (textoPerfume.includes(usuarioNota)) {
+                        score += 2;
+                        matches.push('nota');
+                    }
+                }
+
+                return { perfume: perfume, score: score, matches: matches };
+            });
+
+            const filtered = scored.filter(function(item) {
+                return item.score >= 2;
+            });
+
+            filtered.sort(function(a, b) {
+                if (b.score !== a.score) return b.score - a.score;
+                return b.matches.length - a.matches.length;
+            });
+
+            // Fallback: if no matches or no criteria, show top 6 perfumes from catalog
+            if (filtered.length === 0) {
+                const fallback = PERFUME_CATALOG.slice(0, 6).map(function(perfume) {
+                    return { perfume: perfume, score: 0, matches: [] };
+                });
+                return fallback;
+            }
+
+            // Ensure minimum 6 recommendations
+            if (filtered.length < 6) {
+                const remaining = PERFUME_CATALOG
+                    .filter(function(p) {
+                        return !filtered.find(function(f) { return f.perfume.id === p.id; });
+                    })
+                    .slice(0, 6 - filtered.length)
+                    .map(function(perfume) {
+                        return { perfume: perfume, score: 0, matches: [] };
+                    });
+                return filtered.concat(remaining);
+            }
+
+            return filtered;
+        }
+
+        function getNotesForAroma(aroma) {
+            const notesMap = {
+                'amaderado': [
+                    { name: 'cedro', width: '100%', class: 'note-amaderado' },
+                    { name: 'sándalo', width: '92%', class: 'note-amaderado' },
+                    { name: 'vetiver', width: '88%', class: 'note-amaderado' },
+                    { name: 'oud', width: '85%', class: 'note-amaderado' },
+                    { name: 'pachulí', width: '82%', class: 'note-patchouli' },
+                    { name: 'musk', width: '78%', class: 'note-atalcado' },
+                    { name: 'ámbar', width: '74%', class: 'note-calido-especiado' }
+                ],
+                'citrico': [
+                    { name: 'bergamota', width: '100%', class: 'note-citrico' },
+                    { name: 'limón', width: '92%', class: 'note-citrico' },
+                    { name: 'naranja', width: '88%', class: 'note-citrico' },
+                    { name: 'toronja', width: '85%', class: 'note-citrico' },
+                    { name: 'mandarina', width: '82%', class: 'note-citrico' },
+                    { name: 'hierbas', width: '78%', class: 'note-aromatico' },
+                    { name: 'fresco', width: '74%', class: 'note-fresco' }
+                ],
+                'dulce': [
+                    { name: 'vainilla', width: '100%', class: 'note-dulce' },
+                    { name: 'praliné', width: '92%', class: 'note-dulce' },
+                    { name: 'caramelo', width: '88%', class: 'note-dulce' },
+                    { name: 'haba tonka', width: '85%', class: 'note-dulce' },
+                    { name: 'ámbar', width: '82%', class: 'note-calido-especiado' },
+                    { name: 'musk', width: '78%', class: 'note-atalcado' },
+                    { name: 'canela', width: '74%', class: 'note-calido-especiado' }
+                ],
+                'fresco': [
+                    { name: 'acuático', width: '100%', class: 'note-fresco' },
+                    { name: 'marino', width: '92%', class: 'note-fresco' },
+                    { name: 'menta', width: '88%', class: 'note-fresco' },
+                    { name: 'salvia', width: '85%', class: 'note-aromatico' },
+                    { name: 'lavanda', width: '82%', class: 'note-aromatico' },
+                    { name: 'bergamota', width: '78%', class: 'note-citrico' },
+                    { name: 'hierbas', width: '74%', class: 'note-aromatico' }
+                ],
+                'intenso': [
+                    { name: 'cuero', width: '100%', class: 'note-cuero' },
+                    { name: 'tabaco', width: '92%', class: 'note-cuero' },
+                    { name: 'café', width: '88%', class: 'note-cuero' },
+                    { name: 'cacao', width: '85%', class: 'note-cuero' },
+                    { name: 'pimienta', width: '82%', class: 'note-calido-especiado' },
+                    { name: 'oud', width: '78%', class: 'note-amaderado' },
+                    { name: 'ámbar', width: '74%', class: 'note-calido-especiado' }
+                ],
+                'floral': [
+                    { name: 'rosa', width: '100%', class: 'note-rosa' },
+                    { name: 'jazmín', width: '92%', class: 'note-floral-blanco' },
+                    { name: 'peonía', width: '88%', class: 'note-rosa' },
+                    { name: 'nardos', width: '85%', class: 'note-floral-blanco' },
+                    { name: 'azahar', width: '82%', class: 'note-floral-blanco' },
+                    { name: 'lichi', width: '78%', class: 'note-rosa' },
+                    { name: 'iris', width: '74%', class: 'note-floral-blanco' }
+                ]
+            };
+            return notesMap[aroma] || notesMap['fresco'];
+        }
+
+        function getOccasionLevels(aroma, ocasion) {
+            const levels = {
+                invierno: 50,
+                primavera: 50,
+                verano: 50,
+                otono: 50,
+                dia: 50,
+                noche: 50
+            };
+
+            if (aroma === 'citrico' || aroma === 'fresco') {
+                levels.verano = 85;
+                levels.primavera = 80;
+                levels.dia = 90;
+                levels.invierno = 35;
+                levels.otono = 45;
+                levels.noche = 40;
+            } else if (aroma === 'dulce' || aroma === 'intenso' || aroma === 'amaderado') {
+                levels.otono = 85;
+                levels.invierno = 80;
+                levels.noche = 90;
+                levels.verano = 35;
+                levels.primavera = 45;
+                levels.dia = 40;
+            } else if (aroma === 'floral') {
+                levels.primavera = 85;
+                levels.verano = 75;
+                levels.dia = 80;
+                levels.otono = 60;
+                levels.invierno = 50;
+                levels.noche = 55;
+            }
+
+            if (ocasion === 'noche' || ocasion === 'citas' || ocasion === 'fiestas') {
+                levels.noche = Math.min(95, levels.noche + 15);
+                levels.dia = Math.max(25, levels.dia - 15);
+            } else if (ocasion === 'diario' || ocasion === 'trabajo') {
+                levels.dia = Math.min(95, levels.dia + 15);
+                levels.noche = Math.max(25, levels.noche - 15);
+            }
+
+            return levels;
+        }
+
+        function createPerfumeCard(item, index) {
+            const perfume = item.perfume;
+            const score = item.score;
+            const matches = item.matches;
+            const fav = isFavorite(perfume.id);
+            const notes = getNotesForAroma(perfume.aroma);
+            const occasionLevels = getOccasionLevels(perfume.aroma, perfume.ocasion);
+
+            const card = document.createElement('div');
+            card.className = 'perfume-card';
+            card.setAttribute('data-aroma', perfume.aroma);
+            card.setAttribute('data-enfoque', perfume.enfoque);
+            card.setAttribute('data-usuario', perfume.usuario);
+
+            const afinidadText = matches.length > 0 ? 'Coincide en ' + matches.length + ' criterio' + (matches.length !== 1 ? 's' : '') : '';
+
+            const notesHtml = notes.map(function(note) {
+                return '<div class="note-bar ' + note.class + '" style="width: ' + note.width + '">' + note.name + '</div>';
+            }).join('');
+
+            const cuandoUsarloHtml = `
+                <div class="cuando-usarlo">
+                    <div class="cuando-usarlo-header">
+                        <svg class="cuando-usarlo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                        <span class="cuando-usarlo-title">CUÁNDO USARLO</span>
+                    </div>
+                    <div class="cuando-usarlo-indicators">
+                        <div class="indicator-item indicator-invierno">
+                            <svg class="indicator-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2v2"></path>
+                                <path d="M12 20v2"></path>
+                                <path d="M4.93 4.93l1.41 1.41"></path>
+                                <path d="M17.66 17.66l1.41 1.41"></path>
+                                <path d="M2 12h2"></path>
+                                <path d="M20 12h2"></path>
+                                <path d="M6.34 17.66l-1.41 1.41"></path>
+                                <path d="M19.07 4.93l-1.41 1.41"></path>
+                            </svg>
+                            <span class="indicator-label">Invierno</span>
+                            <div class="indicator-bar">
+                                <div class="indicator-bar-fill" style="width: ${occasionLevels.invierno}%"></div>
+                            </div>
+                        </div>
+                        <div class="indicator-item indicator-primavera">
+                            <svg class="indicator-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2.5a.5.5 0 0 1 .5.5 3 3 0 0 0 3 3 .5.5 0 0 1 0 1 3 3 0 0 0-3 3 .5.5 0 0 1-1 0 3 3 0 0 0-3-3 .5.5 0 0 1 0-1 3 3 0 0 0 3-3 .5.5 0 0 1 .5-.5z"></path>
+                            </svg>
+                            <span class="indicator-label">Primavera</span>
+                            <div class="indicator-bar">
+                                <div class="indicator-bar-fill" style="width: ${occasionLevels.primavera}%"></div>
+                            </div>
+                        </div>
+                        <div class="indicator-item indicator-verano">
+                            <svg class="indicator-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <path d="M12 1v2"></path>
+                                <path d="M12 21v2"></path>
+                                <path d="M4.22 4.22l1.42 1.42"></path>
+                                <path d="M18.36 18.36l1.42 1.42"></path>
+                                <path d="M1 12h2"></path>
+                                <path d="M21 12h2"></path>
+                                <path d="M4.22 19.78l1.42-1.42"></path>
+                                <path d="M18.36 5.64l1.42-1.42"></path>
+                            </svg>
+                            <span class="indicator-label">Verano</span>
+                            <div class="indicator-bar">
+                                <div class="indicator-bar-fill" style="width: ${occasionLevels.verano}%"></div>
+                            </div>
+                        </div>
+                        <div class="indicator-item indicator-otono">
+                            <svg class="indicator-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2.5a.5.5 0 0 1 .5.5 3 3 0 0 0 3 3 .5.5 0 0 1 0 1 3 3 0 0 0-3 3 .5.5 0 0 1-1 0 3 3 0 0 0-3-3 .5.5 0 0 1 0-1 3 3 0 0 0 3-3 .5.5 0 0 1 .5-.5z"></path>
+                            </svg>
+                            <span class="indicator-label">Otoño</span>
+                            <div class="indicator-bar">
+                                <div class="indicator-bar-fill" style="width: ${occasionLevels.otono}%"></div>
+                            </div>
+                        </div>
+                        <div class="indicator-item indicator-dia">
+                            <svg class="indicator-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <path d="M12 1v2"></path>
+                                <path d="M12 21v2"></path>
+                                <path d="M4.22 4.22l1.42 1.42"></path>
+                                <path d="M18.36 18.36l1.42 1.42"></path>
+                                <path d="M1 12h2"></path>
+                                <path d="M21 12h2"></path>
+                                <path d="M4.22 19.78l1.42-1.42"></path>
+                                <path d="M18.36 5.64l1.42-1.42"></path>
+                            </svg>
+                            <span class="indicator-label">Día</span>
+                            <div class="indicator-bar">
+                                <div class="indicator-bar-fill" style="width: ${occasionLevels.dia}%"></div>
+                            </div>
+                        </div>
+                        <div class="indicator-item indicator-noche">
+                            <svg class="indicator-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <span class="indicator-label">Noche</span>
+                            <div class="indicator-bar">
+                                <div class="indicator-bar-fill" style="width: ${occasionLevels.noche}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            card.innerHTML = `
+                <div class="perfume-card-content">
+                    <div class="perfume-card-header">
+                        <div class="perfume-card-header-left">
+                            <h3 class="perfume-name">${perfume.nombre}</h3>
+                            ${afinidadText ? '<div class="perfume-afinidad">' + afinidadText + '</div>' : ''}
+                        </div>
+                        <button class="btn-favorite ${fav ? 'is-favorite' : ''}" aria-label="${fav ? 'Quitar de favoritos' : 'Agregar a favoritos'}" data-id="${perfume.id}">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="${fav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="perfume-card-body">
+                        <div class="perfume-card-left">
+                            <img src="./${perfume.imagen}" alt="${perfume.nombre}" class="perfume-image" onerror="this.closest('.perfume-card').style.display='none'">
+                        </div>
+                        <div class="perfume-card-right">
+                            <div class="notes-diagram">
+                                ${notesHtml}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="perfume-card-footer">
+                        <div class="perfume-card-footer-left">
+                            ${cuandoUsarloHtml}
+                        </div>
+                        <div class="perfume-card-footer-right">
+                            <div class="perfume-price">${perfume.precio}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            card.querySelector('.btn-favorite').addEventListener('click', function() {
+                toggleFavorite(perfume.id);
+            });
+
+            return card;
+        }
+
+        async function renderRecommendations() {
+            const grid = document.getElementById('recommendations-grid');
+            const recommendations = await getRecommendations();
+            const hasAnswers = localStorage.getItem('pm_criterios') || sessionStorage.getItem('pm_criterios') || localStorage.getItem('perfumeMatchAnswers') || sessionStorage.getItem('perfumeMatchAnswers');
+
+            const title = document.getElementById('recommendations-title');
+            const subtitle = document.getElementById('recommendations-subtitle');
+
+            if (hasAnswers) {
+                title.textContent = 'Tus recomendaciones';
+                subtitle.textContent = 'Basadas en tus preferencias';
+
+                if (isLoggedIn && recommendations.length > 0) {
+                    const answersStr = localStorage.getItem('pm_criterios') || sessionStorage.getItem('pm_criterios') || localStorage.getItem('perfumeMatchAnswers') || sessionStorage.getItem('perfumeMatchAnswers');
+                    const answers = JSON.parse(answersStr);
+                    const sesion = obtenerSesion();
+
+                    fetch(`${API_BASE_URL}/api/historial`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + sesion.token
+                        },
+                        body: JSON.stringify({
+                            criterios_json: answers,
+                            resultados_json: recommendations.map(r => ({
+                                id: r.perfume.id,
+                                nombre: r.perfume.nombre,
+                                score: r.score,
+                                matches: r.matches
+                            }))
+                        })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        console.log('Historial guardado en SQL Server:', data);
+                    })
+                    .catch(err => {
+                        console.error('Error guardando historial en SQL Server:', err);
+                    });
+                }
+            } else {
+                title.textContent = 'Perfumes destacados';
+                subtitle.textContent = 'Explora nuestra selección';
+            }
+
+            grid.innerHTML = '';
+            if (recommendations.length === 0) {
+                grid.innerHTML = '<p class="recommendations-empty">No se encontraron recomendaciones. <a href="Formulario.html">Ajusta tu test</a> o explora el <a href="catalogo.html">catálogo</a>.</p>';
+                return;
+            }
+            recommendations.forEach(function(item, index) {
+                const card = createPerfumeCard(item, index);
+                grid.appendChild(card);
+            });
+        }
+    </script>
+
+</body>
+</html>
